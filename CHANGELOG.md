@@ -1,3 +1,15 @@
+## [1.1.0] - 2026-12-21
+
+- Calculate occurrences much faster: times of day are generated only for matching days, e.g. `CronCalc.new('* * * * *').last` takes milliseconds instead of seconds
+- Parse and validate cron expressions in one place instead of one large regular expression
+- Reject `*/0` and day `0`. They used to raise an unrelated `ArgumentError`, and `*/0` never returned on Ruby 2.6
+- Raise `CronCalc::Error` for invalid expressions, including `nil`. It is a `RuntimeError`, so existing `rescue RuntimeError` keeps working
+- Accept a leading zero in any numeric field (e.g. `05`) and a step larger than the field's range (e.g. `*/60`)
+- Support ranges with an excluded end (`a...b`) in `#in`
+- Find occurrences near the period bounds when the bounds are given in another time zone
+- Document the cron syntax, the day of month and day of week matching and the `max_years` limit
+- Test on Ruby 2.6 to 4.0
+
 ## [1.0.0] - 2023-12-28
 
 - Add support for predefined definitions

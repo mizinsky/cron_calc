@@ -4,4 +4,4 @@ AllCops:
 
 Metrics/BlockLength:
   Exclude:
-    - spec/cron_calc_spec.rb
+    - spec/**/*_spec.rb
