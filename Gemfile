@@ -9,4 +9,5 @@ gem 'rake', '~> 13.1'
 
 gem 'rspec', '~> 3.12'
 
-gem 'rubocop', '~> 1.57'
+# RuboCop needs Ruby 2.7 or newer, while the gem itself supports Ruby 2.6
+gem 'rubocop', '~> 1.57' if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('2.7')

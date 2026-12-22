@@ -5,8 +5,11 @@ require 'rspec/core/rake_task'
 
 RSpec::Core::RakeTask.new(:spec)
 
-require 'rubocop/rake_task'
+begin
+  require 'rubocop/rake_task'
 
-RuboCop::RakeTask.new
-
-task default: %i[spec rubocop]
+  RuboCop::RakeTask.new
+  task default: %i[spec rubocop]
+rescue LoadError # RuboCop is not installed on Ruby 2.6, see Gemfile
+  task default: :spec
+end
