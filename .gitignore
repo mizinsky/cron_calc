@@ -9,3 +9,6 @@
 
 # rspec failure tracking
 .rspec_status
+
+# Not committed: CI resolves the gems separately for each Ruby version (2.6 to 4.0)
+Gemfile.lock
