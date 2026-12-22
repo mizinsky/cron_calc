@@ -40,6 +40,9 @@ RSpec.describe CronCalc do
       'star in a list' => '*,5 * * * *',
       'four fields' => '* * * *',
       'six fields' => '* * * * * *',
+      'four fields and a trailing space' => '* * * * ',
+      'four fields and a leading space' => ' * * * *',
+      'four fields and a double space' => '* *  * *',
       'double space' => '0  0 * * *',
       'leading space' => ' 0 0 * * *',
       'trailing space' => '0 0 * * * ',
@@ -111,6 +114,15 @@ RSpec.describe CronCalc do
       expect(described_class.new('5 5 1-8 FEB TUE-THU').cron_parts).to eq(
         minutes: '5', hours: '5', days: '1-8', months: '2', wdays: '2-4'
       )
+    end
+  end
+
+  describe 'a frozen parser' do
+    let(:parser) { described_class.new('5 5 * FEB MON').freeze }
+
+    it 'can still be used' do
+      expect(parser.cron_parts).to eq(minutes: '5', hours: '5', days: '*', months: '2', wdays: '1')
+      expect(parser.next(after: Time.new(2024, 1, 1))).to eq([Time.new(2024, 2, 5, 5, 5)])
     end
   end
 end

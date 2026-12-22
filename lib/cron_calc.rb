@@ -47,23 +47,19 @@ module CronCalc
     NAMES = { months: MONTHS, wdays: WDAYS }.freeze
     private_constant :NAMES
 
-    attr_reader :cron_string
+    # cron_parts holds the fields of the cron expression, with month and weekday names replaced by numbers.
+    attr_reader :cron_string, :cron_parts
 
     # @param cron_string [String] A five-field cron expression or a predefined definition such as '@daily'.
     # @raise [CronCalc::Error] If the expression is invalid or not supported.
     def initialize(cron_string)
       @cron_string = PREDEFINED_DEFINITIONS.fetch(cron_string, cron_string)
       fields = @cron_string.split(/ /, -1) if @cron_string.is_a?(String)
-      invalid! unless fields&.size == RANGE.size
+      invalid! unless fields&.size == RANGE.size && !fields.include?('')
 
       # The allowed values of each field, e.g. { minutes: [0, 30], hours: [9], ... }
       @values = RANGE.keys.zip(fields).to_h { |unit, field| [unit, parse_field(field, unit)] }
-    end
-
-    # The fields of the cron expression, with month and weekday names replaced by numbers.
-    # @return [Hash{Symbol => String}]
-    def cron_parts
-      @cron_parts ||= split_cron_string
+      @cron_parts = split_cron_string
     end
 
     # Calculates cron job occurrences within a given time period.
@@ -126,20 +122,27 @@ module CronCalc
     end
 
     # Yields the matching days of the period in order, one year at a time.
-    # Occurrences are local times, so the period is compared in local time too.
     def each_day(period, reverse, &block)
-      first = period.begin.getlocal.to_date
-      last = period.end.getlocal.to_date
+      first = local_date(period.begin)
+      last = local_date(period.end)
 
       ordered((first.year..last.year).to_a, reverse).each do |year|
         ordered(matching_days(year), reverse).grep(first..last).each(&block)
       end
     end
 
+    # Occurrences are local times, so the period is compared in local time too.
+    # Like Time, dates use the Gregorian calendar, also before 1582.
+    def local_date(time)
+      time.to_time.getlocal.to_date.gregorian
+    end
+
     # Valid dates of the year that match the days, months and wdays fields.
     def matching_days(year)
-      dates = @values[:months].product(@values[:days]).select { |month, day| Date.valid_date?(year, month, day) }
-      dates.map { |month, day| Date.new(year, month, day) }.select { |date| @values[:wdays].include?(date.wday) }
+      dates = @values[:months].product(@values[:days])
+      days = dates.select { |month, day| Date.valid_date?(year, month, day, Date::GREGORIAN) }
+                  .map { |month, day| Date.new(year, month, day, Date::GREGORIAN) }
+      days.select { |date| @values[:wdays].include?(date.wday) }
     end
 
     def ordered(list, reverse)

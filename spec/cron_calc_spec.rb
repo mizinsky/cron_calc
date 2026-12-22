@@ -467,6 +467,29 @@ RSpec.describe CronCalc do
                               ])
       end
     end
+
+    context 'when the period is before 1582' do
+      let(:cron_string) { '0 0 * 3 MON' }
+      let(:period) { Time.new(1500, 3, 1)..Time.new(1500, 3, 31) }
+
+      it 'uses the Gregorian calendar, like Time' do
+        expect(subject).to eq([
+                                Time.new(1500, 3, 5),
+                                Time.new(1500, 3, 12),
+                                Time.new(1500, 3, 19),
+                                Time.new(1500, 3, 26)
+                              ])
+      end
+    end
+
+    context 'when the period is a range of dates' do
+      let(:cron_string) { '0 0 * * *' }
+      let(:period) { Date.new(2024, 1, 1)..Date.new(2024, 1, 3) }
+
+      it 'does not raise, as in 1.0' do
+        expect { subject }.not_to raise_error
+      end
+    end
   end
 
   describe '#next' do
