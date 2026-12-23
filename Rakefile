@@ -2,14 +2,14 @@
 
 require 'bundler/gem_tasks'
 require 'rspec/core/rake_task'
+require 'rubocop/rake_task'
 
 RSpec::Core::RakeTask.new(:spec)
+RuboCop::RakeTask.new
 
-begin
-  require 'rubocop/rake_task'
-
-  RuboCop::RakeTask.new
-  task default: %i[spec rubocop]
-rescue LoadError # RuboCop is not installed on Ruby 2.6, see Gemfile
-  task default: :spec
+desc 'Validate the RBS signatures in sig/'
+task :rbs do
+  sh 'rbs -r date -I sig validate'
 end
+
+task default: %i[spec rubocop rbs]

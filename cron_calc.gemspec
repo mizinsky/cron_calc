@@ -8,27 +8,23 @@ Gem::Specification.new do |spec|
   spec.authors = ['Jakub Miziński']
   spec.email = ['jakubmizinski@gmail.com']
 
-  spec.summary = 'Calculates cron job occurrences'
-  spec.description = 'Calculates cron job occurrences within a specified period
-                      or determines next/last "n" occurrences based on a specified time.'
+  spec.summary = 'Calculates when cron jobs run, in any time zone'
+  spec.description = 'Calculates the next and the last runs of a cron expression, or all of them in a period, ' \
+                     'in any time zone, following the day matching and daylight saving time rules of cron itself.'
   spec.homepage = 'https://github.com/mizinsky/cron_calc'
   spec.license = 'MIT'
-  spec.required_ruby_version = '>= 2.6.0'
+  spec.required_ruby_version = '>= 3.2'
 
-  spec.metadata['homepage_uri'] = spec.homepage
-  spec.metadata['source_code_uri'] = 'https://github.com/mizinsky/cron_calc'
-  spec.metadata['changelog_uri'] = 'https://github.com/mizinsky/cron_calc/blob/main/CHANGELOG.md'
+  spec.metadata['source_code_uri'] = spec.homepage
+  spec.metadata['changelog_uri'] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata['bug_tracker_uri'] = "#{spec.homepage}/issues"
   spec.metadata['rubygems_mfa_required'] = 'true'
 
-  # Specify which files should be added to the gem when it is released.
-  # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
+  # The gem contains the code, the RBS signatures and the documentation, as committed to git.
   spec.files = Dir.chdir(__dir__) do
-    `git ls-files -z`.split("\x0").reject do |f|
-      (File.expand_path(f) == __FILE__) ||
-        f.start_with?(*%w[bin/ test/ spec/ features/ .git .github appveyor Gemfile])
+    `git ls-files -z`.split("\x0").select do |file|
+      file.start_with?('lib/', 'sig/') || %w[README.md CHANGELOG.md LICENSE.txt].include?(file)
     end
   end
-  spec.bindir = 'exe'
-  spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ['lib']
 end

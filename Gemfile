@@ -6,8 +6,11 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'rake', '~> 13.1'
-
+gem 'rbs', '>= 3.4', require: false
 gem 'rspec', '~> 3.12'
+gem 'rubocop', '~> 1.80', require: false
 
-# RuboCop needs Ruby 2.7 or newer, while the gem itself supports Ruby 2.6
-gem 'rubocop', '~> 1.57' if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('2.7')
+# Time zones for the tests: the gem itself needs tzinfo only for zone names
+gem 'activesupport', '>= 7.1'
+gem 'tzinfo', '~> 2.0'
+gem 'tzinfo-data'

@@ -1,4 +1,60 @@
+# Calculates when cron jobs run: the next and the last occurrences, or all of
+# them in a period, in any time zone, the way cron itself runs them.
 module CronCalc
   VERSION: String
-  # See the writing guide of rbs: https://github.com/ruby/rbs#guides
+
+  PREDEFINED_DEFINITIONS: Hash[String, String]
+
+  # Raised for an invalid cron expression or time zone.
+  class Error < StandardError
+  end
+
+  # A Time, a Date (the start of the day in the time zone of the expression),
+  # or anything that converts to a Time, such as ActiveSupport::TimeWithZone.
+  type time = Time | Date | _ToTime
+
+  interface _ToTime
+    def to_time: () -> Time
+  end
+
+  # nil (the system time zone), a UTC offset such as "+09:00" or "UTC", a zone name
+  # such as "Europe/Warsaw" (needs the tzinfo gem), a TZInfo::Timezone or an ActiveSupport::TimeZone.
+  type time_zone = String | _TimeZone | nil
+
+  interface _TimeZone
+    def utc_to_local: (Time time) -> untyped
+  end
+
+  def self.new: (String cron_string, ?time_zone: time_zone) -> Parser
+
+  def self.valid?: (untyped cron_string) -> bool
+
+  # A cron expression, which calculates when its job runs.
+  class Parser
+    attr_reader cron_string: String
+
+    attr_reader time_zone: time_zone
+
+    def initialize: (String cron_string, ?time_zone: time_zone) -> void
+
+    def in: (Range[time] period) -> Array[Time]
+
+    def next: (?nil count, ?after: time) -> Time?
+            | (Integer count, ?after: time) -> Array[Time]
+
+    def last: (?nil count, ?before: time) -> Time?
+            | (Integer count, ?before: time) -> Array[Time]
+
+    def each: (?after: time) { (Time occurrence) -> void } -> self
+            | (?after: time) -> Enumerator[Time, self]
+
+    def reverse_each: (?before: time) { (Time occurrence) -> void } -> self
+                    | (?before: time) -> Enumerator[Time, self]
+
+    def match?: (time time) -> bool
+
+    def to_s: () -> String
+
+    def inspect: () -> String
+  end
 end
