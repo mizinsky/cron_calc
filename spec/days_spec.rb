@@ -8,11 +8,25 @@ RSpec.describe 'Day matching' do
 
   it 'runs on either day when both day fields are restricted' do
     expect(days('0 0 13 * FRI')).to eq(%w[12-06 12-13 12-20 12-27 01-03 01-10 01-13 01-17 01-24 01-31])
+    expect(days('0 0 1-7 * MON').grep(/\A01-/)).to eq(%w[01-01 01-02 01-03 01-04 01-05 01-06 01-07 01-13 01-20 01-27])
   end
 
   it 'runs on the days of one field when the other is *' do
     expect(days('0 0 * * FRI')).to eq(%w[12-06 12-13 12-20 12-27 01-03 01-10 01-17 01-24 01-31])
     expect(days('0 0 13 * *')).to eq(%w[12-13 01-13])
+  end
+
+  it 'finds Friday the 13th by filtering the days of one field, as the README shows' do
+    fridays = cron('0 0 13 * *').in(Date.new(2025, 1, 1)..Date.new(2026, 12, 31)).select(&:friday?)
+    expect(fridays).to eq([Time.utc(2025, 6, 13), Time.utc(2026, 2, 13), Time.utc(2026, 3, 13), Time.utc(2026, 11, 13)])
+  end
+
+  it 'finds the first Monday and the last day of the month by filtering, as the README shows' do
+    first_quarter = Date.new(2025, 1, 1)..Date.new(2025, 3, 31)
+    expect(cron('0 9 1-7 * *').in(first_quarter).select(&:monday?))
+      .to eq([Time.utc(2025, 1, 6, 9), Time.utc(2025, 2, 3, 9), Time.utc(2025, 3, 3, 9)])
+    expect(cron('0 0 28-31 * *').in(first_quarter).select { |time| time.to_date.next_day.day == 1 })
+      .to eq([Time.utc(2025, 1, 31), Time.utc(2025, 2, 28), Time.utc(2025, 3, 31)])
   end
 
   it 'runs on days that match both fields when one of them starts with *' do

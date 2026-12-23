@@ -40,9 +40,10 @@ RSpec.describe CronCalc::Parser do
         .to eq([Time.utc(2024, 1, 1, 0), Time.utc(2024, 1, 1, 23)])
     end
 
-    it 'reads dates in the time zone of the expression' do
-      tokyo = cron('0 0 * * *', time_zone: '+09:00')
-      expect(tokyo.in(Date.new(2024, 1, 1)..Date.new(2024, 1, 1))).to eq([Time.utc(2023, 12, 31, 15)])
+    it 'reads dates in the system time zone' do
+      with_system_zone('Asia/Tokyo') do
+        expect(cron('0 0 * * *').in(Date.new(2024, 1, 1)..Date.new(2024, 1, 1))).to eq([Time.utc(2023, 12, 31, 15)])
+      end
     end
 
     it 'accepts a time and a date as the bounds' do
@@ -136,41 +137,6 @@ RSpec.describe CronCalc::Parser do
       expect(occurrence).to be < now
       expect(occurrence).to be >= now - 60
     end
-  end
-
-  describe '#each' do
-    it 'returns an endless enumerator without a block' do
-      enumerator = daily.each(after: Time.utc(2024, 1, 1))
-      expect(enumerator).to be_a(Enumerator)
-      expect(enumerator.first(2)).to eq([Time.utc(2024, 1, 1, 12, 30), Time.utc(2024, 1, 2, 12, 30)])
-      expect(enumerator.lazy.select(&:sunday?).first).to eq(Time.utc(2024, 1, 7, 12, 30))
-    end
-
-    it 'yields the occurrences after the time to a block' do
-      occurrences = []
-      daily.each(after: Time.utc(2024, 1, 1)) do |time|
-        break if time.day > 3
-
-        occurrences << time.day
-      end
-      expect(occurrences).to eq([1, 2, 3])
-    end
-
-    it 'finds Friday the 13th' do
-      fridays = cron('0 0 13 * *').each(after: Time.utc(2024, 1, 1)).lazy.select(&:friday?).first(3)
-      expect(fridays).to eq([Time.utc(2024, 9, 13), Time.utc(2024, 12, 13), Time.utc(2025, 6, 13)])
-    end
-
-    it 'ends when the expression never matches' do
-      expect(cron('0 0 30 2 *').each(after: Time.utc(2024, 1, 1)).to_a).to eq([])
-    end
-  end
-
-  describe '#reverse_each' do
-    it 'returns an endless enumerator of the occurrences before the time, the latest first' do
-      expect(cron('@monthly').reverse_each(before: Time.utc(2024, 3, 1)).first(3))
-        .to eq([Time.utc(2024, 2, 1), Time.utc(2024, 1, 1), Time.utc(2023, 12, 1)])
-    end
 
     it 'goes back before 1970 and the Gregorian reform, with Gregorian dates' do
       expect(cron('0 0 1 1 *').last(before: Time.utc(1900, 6, 1))).to eq(Time.utc(1900, 1, 1))
@@ -196,9 +162,11 @@ RSpec.describe CronCalc::Parser do
       expect(friday13.match?(Time.utc(2024, 2, 14))).to be(false)
     end
 
-    it 'reads the time in the time zone of the expression' do
-      expect(cron('0 9 * * *', time_zone: '+09:00').match?(Time.utc(2024, 1, 1, 0))).to be(true)
-      expect(cron('0 9 * * *', time_zone: '+09:00').match?(Time.utc(2024, 1, 1, 9))).to be(false)
+    it 'reads the time in the system time zone' do
+      with_system_zone('Asia/Tokyo') do
+        expect(cron('0 9 * * *').match?(Time.utc(2024, 1, 1, 0))).to be(true)
+        expect(cron('0 9 * * *').match?(Time.utc(2024, 1, 1, 9))).to be(false)
+      end
     end
 
     it 'accepts a date as its first minute' do
@@ -212,27 +180,27 @@ RSpec.describe CronCalc::Parser do
   end
 
   describe 'results' do
-    it 'are Time objects in the time zone of the expression' do
-      time = cron('0 9 * * *', time_zone: '+05:30').next(after: Time.utc(2024, 1, 1))
-      expect(time).to be_an_instance_of(Time)
-      expect(time.to_s).to eq('2024-01-01 09:00:00 +0530')
+    it 'are Time objects in the system time zone' do
+      with_system_zone('Asia/Kolkata') do
+        time = cron('0 9 * * *').next(after: Time.utc(2024, 1, 1))
+        expect(time).to be_an_instance_of(Time)
+        expect(time.to_s).to eq('2024-01-01 09:00:00 +0530')
+      end
     end
   end
 
   describe 'the expression' do
-    it 'keeps the string and the time zone as given' do
+    it 'keeps the string as given' do
       string = +' @daily '
-      expression = CronCalc.new(string, time_zone: '+01:00')
+      expression = CronCalc.new(string)
       string << '*'
       expect(expression.cron_string).to eq(' @daily ')
       expect(expression.cron_string).to be_frozen
-      expect(expression.time_zone).to eq('+01:00')
       expect(expression.to_s).to eq(' @daily ')
     end
 
-    it 'shows them when inspected' do
-      expect(CronCalc.new('* * * * *').inspect).to eq('#<CronCalc::Parser "* * * * *">')
-      expect(CronCalc.new('@daily', time_zone: 'UTC').inspect).to eq('#<CronCalc::Parser "@daily" time_zone: "UTC">')
+    it 'shows it when inspected' do
+      expect(CronCalc.new('@daily').inspect).to eq('#<CronCalc::Parser "@daily">')
     end
 
     it 'is frozen, so it can be shared between threads' do

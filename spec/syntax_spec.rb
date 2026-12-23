@@ -118,11 +118,11 @@ RSpec.describe 'Cron syntax' do
       e.message.delete_prefix("Invalid cron expression #{cron_string.inspect}: ")
     end
 
-    it 'raises CronCalc::Error, a StandardError, with the expression in the message' do
+    it 'raises CronCalc::Error, a RuntimeError as in 1.x, with the expression in the message' do
       expect { CronCalc.new('60 * * * *') }.to raise_error(
         CronCalc::Error, 'Invalid cron expression "60 * * * *": 60 is out of range 0-59 in the minute field'
       )
-      expect(CronCalc::Error.superclass).to eq(StandardError)
+      expect(CronCalc::Error.superclass).to eq(RuntimeError)
     end
 
     it 'rejects values out of range' do

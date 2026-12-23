@@ -3,7 +3,7 @@
 require 'cron_calc'
 
 module Helpers
-  # Runs the block in another system time zone, used by expressions without a time zone.
+  # Runs the block in another system time zone, in which CronCalc calculates.
   def with_system_zone(zone)
     previous = ENV.fetch('TZ', nil)
     ENV['TZ'] = zone
@@ -12,7 +12,7 @@ module Helpers
     previous ? ENV['TZ'] = previous : ENV.delete('TZ')
   end
 
-  def cron(cron_string, time_zone: 'UTC') = CronCalc.new(cron_string, time_zone:)
+  def cron(cron_string) = CronCalc.new(cron_string)
 end
 
 RSpec.configure do |config|
@@ -27,4 +27,7 @@ RSpec.configure do |config|
   end
 
   config.include Helpers
+
+  # The results depend on the system time zone, so every example runs in UTC unless it sets another one.
+  config.around { |example| with_system_zone('UTC') { example.run } }
 end

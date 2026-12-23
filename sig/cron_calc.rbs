@@ -1,15 +1,15 @@
 # Calculates when cron jobs run: the next and the last occurrences, or all of
-# them in a period, in any time zone, the way cron itself runs them.
+# them in a period, the way cron itself runs them in the system time zone.
 module CronCalc
   VERSION: String
 
   PREDEFINED_DEFINITIONS: Hash[String, String]
 
-  # Raised for an invalid cron expression or time zone.
-  class Error < StandardError
+  # Raised for an invalid cron expression. It is a RuntimeError, as in 1.x.
+  class Error < RuntimeError
   end
 
-  # A Time, a Date (the start of the day in the time zone of the expression),
+  # A Time, a Date (the start of the day in the system time zone),
   # or anything that converts to a Time, such as ActiveSupport::TimeWithZone.
   type time = Time | Date | _ToTime
 
@@ -17,25 +17,15 @@ module CronCalc
     def to_time: () -> Time
   end
 
-  # nil (the system time zone), a UTC offset such as "+09:00" or "UTC", a zone name
-  # such as "Europe/Warsaw" (needs the tzinfo gem), a TZInfo::Timezone or an ActiveSupport::TimeZone.
-  type time_zone = String | _TimeZone | nil
-
-  interface _TimeZone
-    def utc_to_local: (Time time) -> untyped
-  end
-
-  def self.new: (String cron_string, ?time_zone: time_zone) -> Parser
+  def self.new: (String cron_string) -> Parser
 
   def self.valid?: (untyped cron_string) -> bool
 
-  # A cron expression, which calculates when its job runs.
+  # A cron expression, which calculates when its job runs, in the system time zone.
   class Parser
     attr_reader cron_string: String
 
-    attr_reader time_zone: time_zone
-
-    def initialize: (String cron_string, ?time_zone: time_zone) -> void
+    def initialize: (String cron_string) -> void
 
     def in: (Range[time] period) -> Array[Time]
 
@@ -44,12 +34,6 @@ module CronCalc
 
     def last: (?nil count, ?before: time) -> Time?
             | (Integer count, ?before: time) -> Array[Time]
-
-    def each: (?after: time) { (Time occurrence) -> void } -> self
-            | (?after: time) -> Enumerator[Time, self]
-
-    def reverse_each: (?before: time) { (Time occurrence) -> void } -> self
-                    | (?before: time) -> Enumerator[Time, self]
 
     def match?: (time time) -> bool
 

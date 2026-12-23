@@ -8,9 +8,9 @@ Gem::Specification.new do |spec|
   spec.authors = ['Jakub Miziński']
   spec.email = ['jakubmizinski@gmail.com']
 
-  spec.summary = 'Calculates when cron jobs run, in any time zone'
+  spec.summary = 'Calculates when cron jobs run, as cron itself runs them'
   spec.description = 'Calculates the next and the last runs of a cron expression, or all of them in a period, ' \
-                     'in any time zone, following the day matching and daylight saving time rules of cron itself.'
+                     'in the system time zone, following the day matching and daylight saving time rules of cron.'
   spec.homepage = 'https://github.com/mizinsky/cron_calc'
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 3.2'

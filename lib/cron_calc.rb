@@ -8,10 +8,11 @@ require_relative 'cron_calc/zone'
 require_relative 'cron_calc/parser'
 
 # Calculates when cron jobs run: the next and the last occurrences, or all of
-# them in a period, in any time zone, the way cron itself runs them.
+# them in a period, the way cron itself runs them in the system time zone.
 module CronCalc
-  # Raised for an invalid cron expression or time zone.
-  class Error < StandardError; end
+  # Raised for an invalid cron expression. It is a RuntimeError, as in 1.x,
+  # so existing `rescue RuntimeError` keeps working.
+  class Error < RuntimeError; end
 
   PREDEFINED_DEFINITIONS = {
     '@yearly' => '0 0 1 1 *', '@annually' => '0 0 1 1 *',
@@ -24,10 +25,9 @@ module CronCalc
   private_constant :Field, :Days, :Zone
 
   # @param cron_string [String] five fields, such as "*/15 9-17 * * MON-FRI", or "@daily" etc.
-  # @param time_zone [nil, String, Object] see CronCalc::Parser#initialize
   # @return [CronCalc::Parser]
-  # @raise [CronCalc::Error] if the expression or the time zone is invalid
-  def self.new(cron_string, time_zone: nil) = Parser.new(cron_string, time_zone:)
+  # @raise [CronCalc::Error] if the expression is invalid
+  def self.new(cron_string) = Parser.new(cron_string)
 
   # Whether the cron expression is valid.
   def self.valid?(cron_string)

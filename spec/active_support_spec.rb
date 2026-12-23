@@ -8,20 +8,12 @@ require 'active_support/time'
 RSpec.describe 'ActiveSupport' do
   let(:warsaw) { ActiveSupport::TimeZone['Europe/Warsaw'] }
 
-  it 'accepts ActiveSupport time zones' do
-    expect(cron('0 12 1 1,7 *', time_zone: ActiveSupport::TimeZone['Eastern Time (US & Canada)'])
-      .next(2, after: Time.utc(2024, 1, 1)).map(&:to_s))
-      .to eq(['2024-01-01 12:00:00 -0500', '2024-07-01 12:00:00 -0400'])
-    expect(CronCalc.new('@daily', time_zone: ActiveSupport::TimeZone['Warsaw']).inspect)
-      .to eq('#<CronCalc::Parser "@daily" time_zone: "Europe/Warsaw">')
-  end
-
-  it 'accepts ActiveSupport::TimeWithZone times' do
-    expression = cron('30 12 * * *', time_zone: warsaw)
-    expect(expression.next(after: warsaw.local(2024, 6, 1, 12, 30))).to eq(Time.utc(2024, 6, 2, 10, 30))
-    expect(expression.last(before: warsaw.local(2024, 6, 1, 12, 31))).to eq(Time.utc(2024, 6, 1, 10, 30))
+  it 'accepts ActiveSupport::TimeWithZone times, but calculates in the system time zone, not in theirs' do
+    expression = cron('30 12 * * *') # 12:30 UTC, the system time zone of the specs
+    expect(expression.next(after: warsaw.local(2024, 6, 1, 14, 30))).to eq(Time.utc(2024, 6, 2, 12, 30))
+    expect(expression.last(before: warsaw.local(2024, 6, 1, 14, 31))).to eq(Time.utc(2024, 6, 1, 12, 30))
     expect(expression.in(warsaw.local(2024, 6, 1)..warsaw.local(2024, 6, 2, 23, 59)).size).to eq(2)
-    expect(expression.match?(warsaw.local(2024, 6, 1, 12, 30, 15))).to be(true)
+    expect(expression.match?(warsaw.local(2024, 6, 1, 14, 30, 15))).to be(true)
   end
 
   it 'accepts a period from a Time to a Date, which Ruby can build only with ActiveSupport' do

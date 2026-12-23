@@ -8,7 +8,6 @@ RSpec.describe CronCalc do
   describe '.new' do
     it 'returns an expression' do
       expect(CronCalc.new('* * * * *')).to be_an_instance_of(CronCalc::Parser)
-      expect(CronCalc.new('* * * * *', time_zone: 'UTC').time_zone).to eq('UTC')
     end
   end
 

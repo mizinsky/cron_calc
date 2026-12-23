@@ -10,7 +10,5 @@ gem 'rbs', '>= 3.4', require: false
 gem 'rspec', '~> 3.12'
 gem 'rubocop', '~> 1.80', require: false
 
-# Time zones for the tests: the gem itself needs tzinfo only for zone names
+# For the tests with ActiveSupport::TimeWithZone times: the gem itself has no dependencies
 gem 'activesupport', '>= 7.1'
-gem 'tzinfo', '~> 2.0'
-gem 'tzinfo-data'
