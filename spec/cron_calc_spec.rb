@@ -21,6 +21,7 @@ RSpec.describe CronCalc do
       expect(CronCalc.valid?('@reboot')).to be(false)
       expect(CronCalc.valid?('nonsense')).to be(false)
       expect(CronCalc.valid?(nil)).to be(false)
+      expect(CronCalc.valid?("\xFF * * * *")).to be(false)
     end
   end
 

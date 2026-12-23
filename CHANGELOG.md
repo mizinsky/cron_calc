@@ -30,7 +30,7 @@ Version 2.0 keeps the cron syntax and the `in`, `next` and `last` methods, but i
 ### Improvements
 
 - `next`, `last` and `in` are several times faster for jobs that run often, such as every minute or every weekday, as only the days around the given time are calculated
-- Test on Ruby 3.2 to 4.0, also in a system time zone far from UTC, and validate the RBS signatures in CI
+- Test on Ruby 3.2 to 4.0, also without ActiveSupport and in a system time zone far from UTC, and validate the RBS signatures in CI
 
 ## [1.1.0] - 2026-12-22
 

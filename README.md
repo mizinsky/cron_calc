@@ -218,7 +218,7 @@ CronCalc.new('0 0 * * FRI').next  # every Friday
 
 Cron cannot express "only on Friday the 13th". To find such days, match one field and filter by the other (see [`#each`](#each-and-reverse_each)).
 
-As in cron, a field counts as `*` when it **starts** with `*`. So `0 0 */2 * FRI` runs on Fridays that fall on odd days, but `0 0 1-31 * FRI` runs every day.
+As in cron, what counts is whether a field **starts** with `*`, not which days it allows. When one of the day fields starts with `*`, a day must match both of them, so `0 0 */2 * FRI` runs on Fridays that fall on odd days. When neither does, a day may match either, so `0 0 1-31 * FRI` runs every day.
 
 ### Daylight saving time
 
@@ -246,7 +246,7 @@ CronCalc.new('30 * * * *', time_zone: 'Europe/Warsaw').in(Time.utc(2025, 10, 26,
 # => [2025-10-26 02:30:00 +0200, 2025-10-26 02:30:00 +0100]
 ```
 
-The same rules apply to any change of the clock: changes of 30 minutes (Lord Howe Island), changes at midnight (Chile), and even a day skipped entirely (Samoa, 2011).
+The same rules apply to any change of the clock: changes of 30 minutes (Lord Howe Island), changes at midnight (Chile), and even a day skipped entirely (Samoa, 2011). Cron itself, though, takes a change of more than 3 hours for a correction of the clock and just goes on from the new time, so it would not run the jobs of the skipped day.
 
 ## Upgrading from 1.x
 
@@ -281,7 +281,7 @@ New in 2.0:
 
 ## Development
 
-After checking out the repository, run `bundle install`, then `bundle exec rake` to run the tests, RuboCop and the validation of the RBS signatures in `sig/`.
+After checking out the repository, run `bundle install`, then `bundle exec rake` to run the tests (with and without ActiveSupport), RuboCop and the validation of the RBS signatures in `sig/`.
 
 ## Contributing
 

@@ -46,8 +46,9 @@ RSpec.describe CronCalc::Parser do
     end
 
     it 'accepts a time and a date as the bounds' do
-      expect(daily.in(Time.utc(2024, 1, 1, 13)..Date.new(2024, 1, 2))).to eq([Time.utc(2024, 1, 2, 12, 30)])
-      expect(daily.in(Date.new(2024, 1, 1)..Time.utc(2024, 1, 1, 13))).to eq([Time.utc(2024, 1, 1, 12, 30)])
+      # Plain Ruby cannot compare a Time with a Date, so these ranges use a DateTime (see active_support_spec.rb)
+      expect(daily.in(DateTime.new(2024, 1, 1, 13)..Date.new(2024, 1, 2))).to eq([Time.utc(2024, 1, 2, 12, 30)])
+      expect(daily.in(Date.new(2024, 1, 1)..DateTime.new(2024, 1, 1, 13))).to eq([Time.utc(2024, 1, 1, 12, 30)])
     end
 
     it 'accepts bounds in another time zone' do

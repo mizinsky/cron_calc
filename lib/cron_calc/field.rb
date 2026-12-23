@@ -31,8 +31,12 @@ module CronCalc
     def self.split(cron_string)
       raise Error, 'expected a String' unless cron_string.is_a?(String)
 
+      encoding = cron_string.encoding
+      raise Error, "invalid byte sequence in #{encoding}" unless cron_string.valid_encoding?
+      raise Error, "incompatible encoding #{encoding}" unless encoding.ascii_compatible?
+
       string = cron_string.strip
-      return string.split unless string.start_with?('@')
+      return string.split(/[ \t]+/) unless string.start_with?('@') # cron separates fields by spaces and tabs only
       raise Error, '@reboot runs when cron starts, so it has no schedule' if string == '@reboot'
 
       PREDEFINED_DEFINITIONS.fetch(string) { raise Error, "unknown definition #{string}" }.split

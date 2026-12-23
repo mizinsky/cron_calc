@@ -89,7 +89,12 @@ RSpec.describe 'Cron syntax' do
 
   describe 'whitespace' do
     it 'accepts several spaces, tabs and surrounding whitespace' do
-      expect(cron(" 0  12\t* *   MON ").next(after: Time.utc(2024, 1, 1))).to eq(Time.utc(2024, 1, 1, 12))
+      expect(cron(" 0  12\t* *   MON \n").next(after: Time.utc(2024, 1, 1))).to eq(Time.utc(2024, 1, 1, 12))
+    end
+
+    it 'separates fields only by spaces and tabs, as cron does' do
+      expect(CronCalc.valid?("0 12\n* * MON")).to be(false)
+      expect(CronCalc.valid?("0 12 * *\vMON")).to be(false)
     end
   end
 
@@ -178,6 +183,11 @@ RSpec.describe 'Cron syntax' do
     it 'rejects anything but a String' do
       expect { CronCalc.new(nil) }.to raise_error(CronCalc::Error, 'Invalid cron expression nil: expected a String')
       expect { CronCalc.new(:daily) }.to raise_error(CronCalc::Error, /expected a String/)
+    end
+
+    it 'rejects strings that are not valid text' do
+      expect(error_for("\xFF * * * *")).to eq('invalid byte sequence in UTF-8')
+      expect(error_for('* * * * *'.encode('UTF-16LE'))).to eq('incompatible encoding UTF-16LE')
     end
   end
 end

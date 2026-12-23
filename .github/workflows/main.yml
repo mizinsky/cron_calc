@@ -21,7 +21,7 @@ jobs:
           - '4.0'
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
@@ -29,6 +29,8 @@ jobs:
         bundler-cache: true
     - name: Run the tests
       run: bundle exec rspec
+    - name: Run the tests without ActiveSupport
+      run: bundle exec rspec --exclude-pattern spec/active_support_spec.rb
     - name: Run the tests in a system time zone far from UTC
       run: bundle exec rspec
       env:
@@ -39,7 +41,7 @@ jobs:
     name: RuboCop and RBS
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:

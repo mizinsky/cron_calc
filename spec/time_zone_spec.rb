@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 require 'tzinfo'
-require 'active_support'
-require 'active_support/time'
 
 RSpec.describe 'Time zones' do
   def times(cron_string, time_zone, period) = cron(cron_string, time_zone:).in(period).map(&:to_s)
@@ -35,27 +33,15 @@ RSpec.describe 'Time zones' do
         .to eq(['2024-01-01 12:00:00 +0100', '2024-07-01 12:00:00 +0200'])
     end
 
-    it 'accepts TZInfo and ActiveSupport time zones' do
-      [TZInfo::Timezone.get('America/New_York'), ActiveSupport::TimeZone['Eastern Time (US & Canada)']].each do |zone|
-        expect(cron('0 12 1 1,7 *', time_zone: zone).next(2, after: Time.utc(2024, 1, 1)).map(&:to_s))
-          .to eq(['2024-01-01 12:00:00 -0500', '2024-07-01 12:00:00 -0400'])
-      end
+    it 'accepts TZInfo time zones' do
+      expect(cron('0 12 1 1,7 *', time_zone: TZInfo::Timezone.get('America/New_York'))
+        .next(2, after: Time.utc(2024, 1, 1)).map(&:to_s))
+        .to eq(['2024-01-01 12:00:00 -0500', '2024-07-01 12:00:00 -0400'])
     end
 
     it 'shows the name of a zone object when inspected' do
       expect(CronCalc.new('@daily', time_zone: TZInfo::Timezone.get('Asia/Tokyo')).inspect)
         .to eq('#<CronCalc::Parser "@daily" time_zone: "Asia/Tokyo">')
-      expect(CronCalc.new('@daily', time_zone: ActiveSupport::TimeZone['Warsaw']).inspect)
-        .to eq('#<CronCalc::Parser "@daily" time_zone: "Europe/Warsaw">')
-    end
-
-    it 'accepts ActiveSupport::TimeWithZone times' do
-      zone = ActiveSupport::TimeZone['Europe/Warsaw']
-      expression = cron('30 12 * * *', time_zone: zone)
-      expect(expression.next(after: zone.local(2024, 6, 1, 12, 30))).to eq(Time.utc(2024, 6, 2, 10, 30))
-      expect(expression.last(before: zone.local(2024, 6, 1, 12, 31))).to eq(Time.utc(2024, 6, 1, 10, 30))
-      expect(expression.in(zone.local(2024, 6, 1)..zone.local(2024, 6, 2, 23, 59)).size).to eq(2)
-      expect(expression.match?(zone.local(2024, 6, 1, 12, 30, 15))).to be(true)
     end
 
     it 'rejects unknown and unsupported zones' do
